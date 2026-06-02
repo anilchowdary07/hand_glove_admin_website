@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Filter -->
+<div class="flex items-center gap-3 mb-6">
+    <a href="{% url 'sos_list' %}?filter=active"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all {% if filter_type == 'active' %}bg-red-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Active ({{ active_count }})
+    </a>
+    <a href="{% url 'sos_list' %}?filter=resolved"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all {% if filter_type == 'resolved' %}bg-emerald-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Resolved
+    </a>
+    <a href="{% url 'sos_list' %}?filter=all"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all {% if filter_type == 'all' %}bg-brand-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        All
+    </a>
+</div>
+
+<!-- SOS Alerts -->
+<div class="space-y-4">
+    {% for alert in alerts %}
+    <div class="card {% if not alert.is_resolved %}border-red-200 bg-red-50/20{% endif %}">
+        <div class="card-body">
+            <div class="flex items-start gap-4">
+                <!-- Priority Indicator -->
+                <div class="flex-shrink-0">
+                    {% if alert.is_resolved %}
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
+                        <span class="material-icons-outlined text-emerald-600 text-2xl">check_circle</span>
+                    </div>
+                    {% else %}
+                    <div class="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center animate-pulse-soft">
+                        <span class="material-icons-outlined text-red-600 text-2xl">emergency</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <a href="{% url 'user_detail' alert.user.id %}" class="font-semibold text-slate-800 hover:text-brand-600 transition-colors">
+                                {{ alert.user.get_full_name }}
+                            </a>
+                            {% if alert.is_resolved %}
+                            <span class="badge badge-resolved">Resolved</span>
+                            {% else %}
+                            <span class="badge badge-rejected animate-pulse-soft">ACTIVE</span>
+                            {% endif %}
+                        </div>
+                        <span class="text-xs text-slate-400">{{ alert.created_at|timesince }} ago</span>
+                    </div>
+
+                    <p class="text-sm text-slate-700 mb-3">{{ alert.message }}</p>
+
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                        <span class="flex items-center gap-1">
+                            <span class="material-icons-outlined text-sm">email</span>
+                            {{ alert.user.email }}
+                        </span>
+                        {% if alert.user.phone %}
+                        <span class="flex items-center gap-1">
+                            <span class="material-icons-outlined text-sm">phone</span>
+                            {{ alert.user.phone }}
+                        </span>
+                        {% endif %}
+                        {% if alert.location_address %}
+                        <span class="flex items-center gap-1">
+                            <span class="material-icons-outlined text-sm">location_on</span>
+                            {{ alert.location_address }}
+                        </span>
+                        {% endif %}
+                        {% if alert.location_lat %}
+                        <span class="text-[10px] font-mono text-slate-400">
+                            ({{ alert.location_lat|floatformat:4 }}, {{ alert.location_lng|floatformat:4 }})
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if alert.resolution_notes %}
+                    <div class="mt-3 p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                        <p class="text-xs text-emerald-700 font-medium">Resolution Notes</p>
+                        <p class="text-sm text-emerald-800 mt-0.5">{{ alert.resolution_notes }}</p>
+                        {% if alert.resolved_by %}
+                        <p class="text-[10px] text-emerald-600 mt-1">Resolved by {{ alert.resolved_by.get_full_name }} · {{ alert.resolved_at|date:"M d, Y H:i" }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if not alert.is_resolved %}
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <form method="POST" class="flex gap-3 items-end">
+                            {% csrf_token %}
+                            <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                            <div class="flex-1">
+                                <textarea name="resolution_notes" rows="2" class="form-input text-xs" placeholder="Resolution notes..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <span class="material-icons-outlined text-sm">check</span> Resolve
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-16 text-slate-400">
+        <span class="material-icons-outlined text-5xl mb-3 block">{% if filter_type == 'active' %}check_circle{% else %}emergency{% endif %}</span>
+        <p class="text-lg font-medium">{% if filter_type == 'active' %}No active alerts{% else %}No alerts found{% endif %}</p>
+        {% if filter_type == 'active' %}
+        <p class="text-sm mt-1">All clear! No unresolved SOS alerts.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

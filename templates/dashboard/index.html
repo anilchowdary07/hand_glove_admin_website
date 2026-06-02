@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5 mb-8">
+    <!-- Total Users -->
+    <div class="kpi-card group border-t-4 border-t-sky-500">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-sky-600 text-xl font-bold">people</span>
+            </div>
+            <span class="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-800 tracking-tight">{{ total_users }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Total Users</div>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="kpi-card group border-t-4 border-t-violet-500">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-50 to-violet-100/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-violet-600 text-xl font-bold">shopping_cart</span>
+            </div>
+            <span class="text-[10px] font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Sales</span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-800 tracking-tight">{{ total_orders }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Total Orders</div>
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="kpi-card group border-t-4 border-t-amber-500">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-amber-600 text-xl font-bold">pending_actions</span>
+            </div>
+            <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Review</span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-800 tracking-tight">{{ pending_orders }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Pending Orders</div>
+    </div>
+
+    <!-- Manufacturing -->
+    <div class="kpi-card group border-t-4 border-t-brand-500">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-50 to-brand-100/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-brand-500 text-xl font-bold">precision_manufacturing</span>
+            </div>
+            <span class="text-[10px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Factory</span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-800 tracking-tight">{{ manufacturing_orders }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Manufacturing</div>
+    </div>
+
+    <!-- Shipped -->
+    <div class="kpi-card group border-t-4 border-t-emerald-500">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100/50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-emerald-600 text-xl font-bold">local_shipping</span>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full uppercase tracking-wider">Transit</span>
+        </div>
+        <div class="text-3xl font-extrabold text-slate-800 tracking-tight">{{ shipped_orders }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Shipped</div>
+    </div>
+
+    <!-- SOS Alerts -->
+    <div class="kpi-card group border-t-4 {% if sos_active > 0 %}border-t-red-500 bg-gradient-to-br from-red-50/20 to-transparent shadow-glow-red{% else %}border-t-slate-400{% endif %}">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 rounded-xl {% if sos_active > 0 %}bg-red-500 text-white shadow-glow-red{% else %}bg-gradient-to-br from-red-50 to-red-100/50 text-red-600{% endif %} flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <span class="material-icons-outlined text-xl font-bold">emergency</span>
+            </div>
+            {% if sos_active > 0 %}
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse-soft"></span>
+            {% else %}
+            <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full uppercase tracking-wider">None</span>
+            {% endif %}
+        </div>
+        <div class="text-3xl font-extrabold {% if sos_active > 0 %}text-red-600{% else %}text-slate-800{% endif %} tracking-tight">{{ sos_active }}</div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1.5">Active SOS</div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Orders Trend Chart -->
+    <div class="card lg:col-span-2">
+        <div class="card-header">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Orders Trend (30 Days)</h3>
+            <span class="badge badge-processing">Live Tracking</span>
+        </div>
+        <div class="card-body">
+            <canvas id="ordersChart" height="130"></canvas>
+        </div>
+    </div>
+
+    <!-- Status Distribution -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Order Status Distribution</h3>
+        </div>
+        <div class="card-body flex items-center justify-center">
+            <canvas id="statusChart" height="210"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Row: Recent Orders + Alerts -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Orders -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Recent Orders</h3>
+            <a href="{% url 'order_list' %}" class="text-xs text-brand-600 hover:text-brand-700 font-bold tracking-wide flex items-center gap-1">View All <span class="material-icons-outlined text-xs">arrow_forward</span></a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>User</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr class="cursor-pointer" onclick="window.location='{% url 'order_detail' order.id %}'">
+                        <td class="font-bold text-brand-500">{{ order.order_number }}</td>
+                        <td class="font-semibold text-slate-700">{{ order.user.get_full_name|default:order.user.username }}</td>
+                        <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                        <td class="text-slate-400 font-medium">{{ order.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-slate-400 py-8">No orders yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Active Alerts & Feedback -->
+    <div class="space-y-6">
+        <!-- SOS Alerts -->
+        {% if recent_sos %}
+        <div class="card border-red-200 shadow-glow-red">
+            <div class="card-header bg-gradient-to-r from-red-500/10 via-red-500/0 to-transparent">
+                <div class="flex items-center gap-2">
+                    <span class="material-icons-outlined text-red-500 text-lg font-bold">emergency</span>
+                    <h3 class="text-sm font-bold text-red-700 uppercase tracking-wider">Active SOS Alerts</h3>
+                </div>
+                <a href="{% url 'sos_list' %}" class="text-xs text-red-600 hover:text-red-700 font-bold tracking-wide flex items-center gap-1">View All <span class="material-icons-outlined text-xs">arrow_forward</span></a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for alert in recent_sos %}
+                <div class="px-6 py-4 flex items-center justify-between hover:bg-slate-50/40 transition-colors duration-200">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">{{ alert.user.get_full_name }}</p>
+                        <p class="text-xs text-slate-500 mt-1 truncate max-w-[250px] font-medium">{{ alert.message }}</p>
+                    </div>
+                    <span class="text-xs text-red-500 font-bold bg-red-50 px-2 py-1 rounded-lg border border-red-100/50 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block animate-pulse-soft"></span>{{ alert.created_at|timesince }} ago</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Open Feedback -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center gap-2">
+                    <span class="material-icons-outlined text-amber-500 text-lg font-bold">feedback</span>
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Open Feedback</h3>
+                </div>
+                <a href="{% url 'feedback_list' %}" class="text-xs text-brand-600 hover:text-brand-700 font-bold tracking-wide flex items-center gap-1">View All <span class="material-icons-outlined text-xs">arrow_forward</span></a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for fb in recent_feedback %}
+                <div class="px-6 py-4 hover:bg-slate-50/40 transition-colors duration-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-bold text-slate-800">{{ fb.subject }}</p>
+                        <span class="badge badge-{{ fb.status }}">{{ fb.get_category_display }}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1.5 font-medium">{{ fb.user.get_full_name }} · {{ fb.created_at|timesince }} ago</p>
+                </div>
+                {% empty %}
+                <div class="px-6 py-8 text-center text-slate-400 text-sm">No open feedback</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pending Scans Info -->
+        {% if pending_scans > 0 %}
+        <div class="card border-amber-200 bg-gradient-to-br from-amber-50/30 to-transparent">
+            <div class="card-body flex items-center gap-4 py-5">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center flex-shrink-0 shadow-sm animate-pulse-soft">
+                    <span class="material-icons-outlined text-amber-600 text-2xl font-bold">pan_tool</span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-bold text-slate-800">{{ pending_scans }} Scans Pending Review</p>
+                    <p class="text-xs text-slate-400 mt-1 font-semibold">Hand scans awaiting admin approval</p>
+                </div>
+                <a href="{% url 'scan_list' %}" class="btn btn-secondary btn-sm shadow-sm hover:scale-105 transition-transform duration-200">Review</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Orders Trend Chart
+    const ordersData = {{ orders_by_day|safe }};
+    const ordersCtx = document.getElementById('ordersChart').getContext('2d');
+    
+    // Create gradient fill
+    const orderGradient = ordersCtx.createLinearGradient(0, 0, 0, 200);
+    orderGradient.addColorStop(0, 'rgba(14, 165, 233, 0.25)');
+    orderGradient.addColorStop(1, 'rgba(14, 165, 233, 0.0)');
+
+    new Chart(ordersCtx, {
+        type: 'line',
+        data: {
+            labels: ordersData.map(d => d.date),
+            datasets: [{
+                label: 'Orders',
+                data: ordersData.map(d => d.count),
+                borderColor: '#0ea5e9',
+                backgroundColor: orderGradient,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 2,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: '#0ea5e9',
+                pointHoverBorderColor: '#fff',
+                pointHoverBorderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#090d16',
+                    titleColor: '#fff',
+                    bodyColor: '#e2e8f0',
+                    cornerRadius: 12,
+                    padding: 12,
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', font: { size: 10, weight: 'bold' }, maxTicksLimit: 10 }
+                },
+                y: {
+                    grid: { color: '#f1f5f9' },
+                    ticks: { color: '#94a3b8', font: { size: 10, weight: 'bold' }, stepSize: 1 },
+                    beginAtZero: true,
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index',
+            }
+        }
+    });
+
+    // Status Distribution Chart
+    const statusLabels = {{ status_labels|safe }};
+    const statusValues = {{ status_values|safe }};
+    const statusColors = [
+        '#f59e0b', '#0ea5e9', '#8b5cf6', '#06b6d4',
+        '#10b981', '#14b8a6', '#f97316', '#6366f1',
+        '#22c55e', '#ef4444'
+    ];
+
+    if (statusLabels.length > 0) {
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: statusColors.slice(0, statusLabels.length),
+                    borderWidth: 0,
+                    hoverOffset: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '72%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#64748b',
+                            font: { size: 10, weight: 'bold' },
+                            padding: 14,
+                            usePointStyle: true,
+                            pointStyleWidth: 7,
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

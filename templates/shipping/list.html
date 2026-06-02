@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Filter Tabs -->
+<div class="flex items-center gap-1.5 mb-6">
+    <a href="{% url 'shipping_list' %}"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all {% if not status_filter %}bg-brand-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">All</a>
+    {% for value, label in status_choices %}
+    <a href="{% url 'shipping_list' %}?status={{ value }}"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all {% if status_filter == value %}bg-brand-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+<!-- Shipments Table -->
+<div class="card">
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>User</th>
+                    <th>Tracking</th>
+                    <th>Carrier</th>
+                    <th>Status</th>
+                    <th>Est. Delivery</th>
+                    <th>Shipped</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ship in shipments %}
+                <tr>
+                    <td>
+                        <a href="{% url 'order_detail' ship.order.id %}" class="font-semibold text-brand-600 hover:text-brand-700">
+                            {{ ship.order.order_number }}
+                        </a>
+                    </td>
+                    <td>{{ ship.order.user.get_full_name }}</td>
+                    <td class="font-mono text-xs">{{ ship.tracking_number|default:"-" }}</td>
+                    <td>{{ ship.get_carrier_display|default:"-" }}</td>
+                    <td><span class="badge badge-{{ ship.status }}">{{ ship.get_status_display }}</span></td>
+                    <td class="text-xs">{{ ship.estimated_delivery|date:"M d, Y"|default:"-" }}</td>
+                    <td class="text-xs text-slate-500">{{ ship.shipped_at|date:"M d, Y"|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-12 text-slate-400">
+                        <span class="material-icons-outlined text-4xl mb-2 block">local_shipping</span>
+                        No shipments found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

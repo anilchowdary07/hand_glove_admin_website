@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Premium Sub-header with Stats -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Customer Directory</p>
+        <h3 class="text-2xl font-extrabold text-slate-800 tracking-tight mt-0.5">Manage Users</h3>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold text-slate-600">{{ total_count }} Total Customers</span>
+        </div>
+    </div>
+</div>
+
+<!-- SaaS Navigation & Search Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+    <!-- Inline Tabs -->
+    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
+        <a href="{% url 'user_list' %}{% if hand_filter %}?hand={{ hand_filter }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+           class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap
+                  {% if not status_filter %}bg-white text-slate-800 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+            All Customers
+        </a>
+        <a href="{% url 'user_list' %}?status=active{% if hand_filter %}&hand={{ hand_filter }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+           class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap
+                  {% if status_filter == 'active' %}bg-white text-slate-800 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+            Active Only
+        </a>
+        <a href="{% url 'user_list' %}?status=inactive{% if hand_filter %}&hand={{ hand_filter }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+           class="px-4 py-2 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap
+                  {% if status_filter == 'inactive' %}bg-white text-slate-800 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+            Inactive Only
+        </a>
+    </div>
+
+    <!-- Search & Quick Filters -->
+    <form method="GET" class="flex items-center gap-3 w-full lg:w-auto">
+        {% if status_filter %}
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        {% endif %}
+        
+        <div class="relative flex-1 lg:w-72">
+            <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+            <input type="text" name="search" value="{{ search }}" placeholder="Quick search..." class="form-input pl-10 py-2 text-xs rounded-xl">
+        </div>
+
+        <select name="hand" onchange="this.form.submit()" class="form-select py-2 text-xs rounded-xl w-32">
+            <option value="">All Hands</option>
+            <option value="left" {% if hand_filter == 'left' %}selected{% endif %}>Left Hand</option>
+            <option value="right" {% if hand_filter == 'right' %}selected{% endif %}>Right Hand</option>
+            <option value="both" {% if hand_filter == 'both' %}selected{% endif %}>Both Hands</option>
+        </select>
+
+        {% if search or hand_filter %}
+        <a href="{% url 'user_list' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="btn btn-secondary py-2 text-xs rounded-xl">Clear</a>
+        {% endif %}
+        
+        <button type="submit" class="btn btn-primary py-2 text-xs rounded-xl">Search</button>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Customer Details</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
+                    <th>Hand Configuration</th>
+                    <th class="text-center">Orders</th>
+                    <th>Status</th>
+                    <th>Registration Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr class="hover:bg-slate-50/60 transition-colors duration-150">
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-50 to-brand-100 flex items-center justify-center text-brand-600 text-xs font-bold shadow-sm">
+                                {{ u.first_name.0 }}{{ u.last_name.0 }}
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">{{ u.get_full_name|default:u.username }}</p>
+                                <p class="text-[10px] font-bold text-slate-400">@{{ u.username }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-slate-600 font-medium text-sm">{{ u.email }}</td>
+                    <td class="text-slate-500 font-medium text-sm">{{ u.phone|default:"-" }}</td>
+                    <td>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+                            <span class="material-icons-outlined text-sm text-slate-400">
+                                {% if u.hand_preference == 'left' %}back_hand{% elif u.hand_preference == 'right' %}front_hand{% else %}pan_tool{% endif %}
+                            </span>
+                            {{ u.get_hand_preference_display }}
+                        </span>
+                    </td>
+                    <td class="text-center font-bold text-slate-700">{{ u.order_count }}</td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="badge badge-approved">Active</span>
+                        {% else %}
+                            <span class="badge badge-rejected">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-slate-400 font-semibold text-xs">{{ u.created_at|date:"M d, Y" }}</td>
+                    <td class="text-right">
+                        <a href="{% url 'user_detail' u.id %}" class="btn btn-secondary btn-sm inline-flex items-center gap-1 hover:scale-105 transition-transform duration-200">
+                            <span class="material-icons-outlined text-xs">visibility</span> Open File
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-16 text-slate-400">
+                        <span class="material-icons-outlined text-5xl mb-3 text-slate-300">people_outline</span>
+                        <p class="font-bold text-slate-500">No customers found</p>
+                        <p class="text-xs text-slate-400 mt-1">Try resetting the search terms or filters.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-surface text-slate-800;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    @apply w-1.5;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+}
+
+@layer components {
+  /* Sidebar styles */
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 text-sm font-medium
+           transition-all duration-300 hover:bg-sidebar-hover/60 hover:text-white relative overflow-hidden;
+  }
+  .sidebar-link.active {
+    @apply bg-gradient-to-r from-brand-500/10 to-brand-500/0 text-brand-400 font-semibold shadow-glow-brand;
+  }
+  .sidebar-link.active::before {
+    content: '';
+    @apply absolute left-0 top-1/4 bottom-1/4 w-1 rounded-r bg-brand-400;
+  }
+
+  /* KPI Card */
+  .kpi-card {
+    @apply bg-surface-card rounded-2xl p-6 shadow-card hover:shadow-card-hover hover:-translate-y-1.5
+           transition-all duration-300 border border-slate-100/80 relative overflow-hidden;
+  }
+  .kpi-card::after {
+    content: '';
+    @apply absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-brand-500/20 to-transparent opacity-0 transition-opacity duration-300;
+  }
+  .kpi-card:hover::after {
+    @apply opacity-100;
+  }
+
+  /* Data table */
+  .data-table {
+    @apply w-full text-sm text-left border-collapse;
+  }
+  .data-table thead {
+    @apply bg-slate-50/50 border-b border-slate-200/80 sticky top-0 backdrop-blur-md;
+  }
+  .data-table th {
+    @apply px-5 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider;
+  }
+  .data-table td {
+    @apply px-5 py-4 text-slate-700 border-b border-slate-100;
+  }
+  .data-table tbody tr {
+    @apply hover:bg-slate-50/60 transition-colors duration-200;
+  }
+
+  /* Status badge */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide shadow-sm;
+  }
+  .badge::before {
+    content: '';
+    @apply w-1.5 h-1.5 rounded-full bg-current inline-block opacity-80;
+  }
+  .badge-pending {
+    @apply bg-amber-50 text-amber-600 border border-amber-200/50;
+  }
+  .badge-approved, .badge-delivered, .badge-resolved {
+    @apply bg-emerald-50 text-emerald-600 border border-emerald-200/50;
+  }
+  .badge-rejected, .badge-cancelled {
+    @apply bg-red-50 text-red-600 border border-red-200/50;
+  }
+  .badge-processing, .badge-manufacturing, .badge-in_progress {
+    @apply bg-sky-50 text-sky-600 border border-sky-200/50;
+  }
+  .badge-shipped, .badge-in_transit {
+    @apply bg-violet-50 text-violet-600 border border-violet-200/50;
+  }
+
+  /* Button styles */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold
+           transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer shadow-sm;
+  }
+  .btn:hover {
+    @apply -translate-y-0.5 shadow-md;
+  }
+  .btn:active {
+    @apply translate-y-0 shadow-sm;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-brand-500 to-brand-600 text-white hover:from-brand-600 hover:to-brand-700 focus:ring-brand-500 shadow-glow-brand;
+  }
+  .btn-secondary {
+    @apply bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 focus:ring-brand-500;
+  }
+  .btn-danger {
+    @apply bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 focus:ring-red-500 shadow-glow-red;
+  }
+  .btn-success {
+    @apply bg-gradient-to-r from-emerald-500 to-emerald-600 text-white hover:from-emerald-600 hover:to-emerald-700 focus:ring-emerald-500 shadow-glow-emerald;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs rounded-lg;
+  }
+
+  /* Form inputs */
+  .form-input {
+    @apply block w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800
+           placeholder-slate-400/80 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10
+           focus:outline-none transition-all duration-300 bg-slate-50/30;
+  }
+  .form-label {
+    @apply block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2;
+  }
+  .form-select {
+    @apply block w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800
+           focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10
+           focus:outline-none transition-all duration-300 bg-white;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-surface-card rounded-2xl shadow-card border border-slate-100/80 overflow-hidden hover:shadow-card-hover transition-all duration-300;
+  }
+  .card-header {
+    @apply px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-b from-slate-50/30 to-white;
+  }
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    @apply fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center
+           opacity-0 invisible transition-all duration-300;
+  }
+  .modal-overlay.active {
+    @apply opacity-100 visible;
+  }
+  .modal-content {
+    @apply bg-white rounded-3xl shadow-2xl max-w-lg w-full mx-4 transform scale-95
+           transition-transform duration-300 max-h-[90vh] overflow-y-auto border border-slate-100;
+  }
+  .modal-overlay.active .modal-content {
+    @apply scale-100;
+  }
+
+  /* Toast */
+  .toast {
+    @apply fixed top-4 right-4 z-[100] px-6 py-4 rounded-2xl shadow-xl text-sm font-semibold
+           transform translate-x-full transition-transform duration-300 flex items-center gap-3 border;
+  }
+  .toast.show {
+    @apply translate-x-0;
+  }
+  .toast-success {
+    @apply bg-emerald-500 text-white border-emerald-400 shadow-glow-emerald;
+  }
+  .toast-error {
+    @apply bg-red-500 text-white border-red-400 shadow-glow-red;
+  }
+  .toast-info {
+    @apply bg-brand-500 text-white border-brand-400 shadow-glow-brand;
+  }
+}

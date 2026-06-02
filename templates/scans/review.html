@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<a href="{% url 'scan_list' %}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600 mb-6 transition-colors">
+    <span class="material-icons-outlined text-lg">arrow_back</span> Back to Scans
+</a>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Image -->
+    <div class="lg:col-span-2">
+        <div class="card">
+            <div class="card-header flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-800">
+                    Scan Angle {{ scan.angle_index }}/8
+                </h3>
+                <span class="badge badge-{{ scan.status }}">{{ scan.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+                <div class="aspect-video bg-slate-100 rounded-lg flex items-center justify-center overflow-hidden mb-4">
+                    {% if scan.image %}
+                    <img src="{{ scan.image.url }}" alt="Hand Scan" class="max-w-full max-h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    <div class="flex flex-col items-center justify-center text-slate-400" {% if scan.image %}style="display:none;"{% endif %}>
+                        <span class="material-icons-outlined text-6xl">pan_tool</span>
+                        <span class="text-sm mt-2">No image available</span>
+                    </div>
+                </div>
+
+                <!-- Session Scans Thumbnails -->
+                <h4 class="text-xs font-semibold text-slate-600 uppercase mb-3">All Session Scans</h4>
+                <div class="grid grid-cols-8 gap-2">
+                    {% for s in session_scans %}
+                    <a href="{% url 'scan_review' s.id %}"
+                       class="aspect-square rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden border-2
+                              {% if s.id == scan.id %}border-brand-500{% else %}border-slate-200 hover:border-brand-300{% endif %} transition-colors">
+                        {% if s.image %}
+                        <img src="{{ s.image.url }}" alt="Angle {{ s.angle_index }}" class="w-full h-full object-cover" onerror="this.innerHTML='<span class=text-xs>{{ s.angle_index }}</span>';">
+                        {% else %}
+                        <span class="text-xs text-slate-400 font-medium">{{ s.angle_index }}</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div class="card mt-6">
+            <div class="card-body flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-brand-100 flex items-center justify-center text-brand-700 font-bold">
+                    {{ scan.user.first_name.0 }}{{ scan.user.last_name.0 }}
+                </div>
+                <div>
+                    <a href="{% url 'user_detail' scan.user.id %}" class="font-semibold text-slate-800 hover:text-brand-600 transition-colors">
+                        {{ scan.user.get_full_name }}
+                    </a>
+                    <p class="text-sm text-slate-500">{{ scan.user.email }}</p>
+                </div>
+                <div class="ml-auto text-right">
+                    <p class="text-xs text-slate-500">Uploaded</p>
+                    <p class="text-sm font-medium text-slate-700">{{ scan.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Panel -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800">Review Scan</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="form-label">Decision</label>
+                            {{ form.status }}
+                        </div>
+                        <div>
+                            <label class="form-label">Review Notes</label>
+                            {{ form.admin_notes }}
+                        </div>
+
+                        <!-- Quick action buttons -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="submit" name="quick_action" value="approve"
+                                    class="btn btn-success btn-sm flex-col py-3"
+                                    onclick="document.querySelector('[name=status]').value='approved'">
+                                <span class="material-icons-outlined">check_circle</span>
+                                <span class="text-[10px] mt-1">Approve</span>
+                            </button>
+                            <button type="submit" name="quick_action" value="reject"
+                                    class="btn btn-danger btn-sm flex-col py-3"
+                                    onclick="document.querySelector('[name=status]').value='rejected'">
+                                <span class="material-icons-outlined">cancel</span>
+                                <span class="text-[10px] mt-1">Reject</span>
+                            </button>
+                            <button type="submit" name="quick_action" value="rescan"
+                                    class="btn btn-secondary btn-sm flex-col py-3"
+                                    onclick="document.querySelector('[name=status]').value='rescan_requested'">
+                                <span class="material-icons-outlined">refresh</span>
+                                <span class="text-[10px] mt-1">Rescan</span>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full">
+                            Submit Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scan Info -->
+        <div class="card mt-6">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800">Scan Details</h3>
+            </div>
+            <div class="card-body space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-xs text-slate-500">Session ID</span>
+                    <span class="text-xs font-mono text-slate-700">{{ scan.scan_session_id|truncatechars:12 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-xs text-slate-500">Angle</span>
+                    <span class="text-xs font-medium text-slate-700">{{ scan.angle_index }} of 8</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-xs text-slate-500">Status</span>
+                    <span class="badge badge-{{ scan.status }} text-[10px]">{{ scan.get_status_display }}</span>
+                </div>
+                {% if scan.reviewed_by %}
+                <div class="flex justify-between">
+                    <span class="text-xs text-slate-500">Reviewed By</span>
+                    <span class="text-xs font-medium text-slate-700">{{ scan.reviewed_by.get_full_name }}</span>
+                </div>
+                {% endif %}
+                {% if scan.admin_notes %}
+                <div class="pt-3 border-t border-slate-100">
+                    <p class="text-xs text-slate-500 mb-1">Admin Notes</p>
+                    <p class="text-sm text-slate-700">{{ scan.admin_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

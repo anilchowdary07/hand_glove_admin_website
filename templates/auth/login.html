@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block auth_content %}
+<div class="min-h-screen flex">
+    <!-- Left Panel — Brand -->
+    <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 relative overflow-hidden">
+        <!-- Animated orbs -->
+        <div class="absolute top-20 left-20 w-72 h-72 bg-brand-500/20 rounded-full blur-3xl animate-pulse-soft"></div>
+        <div class="absolute bottom-20 right-20 w-96 h-96 bg-brand-600/10 rounded-full blur-3xl animate-pulse-soft" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/3 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl animate-pulse-soft" style="animation-delay: 0.5s;"></div>
+
+        <div class="relative z-10 flex flex-col justify-center items-center w-full px-16">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center mb-8 shadow-2xl">
+                <span class="material-icons-outlined text-white text-4xl">back_hand</span>
+            </div>
+            <h1 class="text-4xl font-extrabold text-white mb-4 text-center">GloveAdmin</h1>
+            <p class="text-lg text-brand-200 text-center max-w-md leading-relaxed">
+                Assistive Smart Glove Management Portal
+            </p>
+            <div class="mt-12 grid grid-cols-3 gap-6 text-center">
+                <div>
+                    <div class="text-2xl font-bold text-white">500+</div>
+                    <div class="text-xs text-slate-400 mt-1">Users Served</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-white">98%</div>
+                    <div class="text-xs text-slate-400 mt-1">Satisfaction</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-white">24/7</div>
+                    <div class="text-xs text-slate-400 mt-1">Monitoring</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel — Login Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center bg-white px-6">
+        <div class="w-full max-w-md">
+            <!-- Mobile brand -->
+            <div class="lg:hidden flex items-center gap-3 mb-10">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center">
+                    <span class="material-icons-outlined text-white text-xl">back_hand</span>
+                </div>
+                <h1 class="text-xl font-bold text-slate-800">GloveAdmin</h1>
+            </div>
+
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Welcome back</h2>
+            <p class="text-slate-500 text-sm mb-8">Sign in to your admin account to continue</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-6 px-4 py-3 rounded-lg text-sm font-medium bg-red-50 text-red-700 border border-red-200 flex items-center gap-2">
+                    <span class="material-icons-outlined text-[18px]">error</span>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label class="form-label" for="id_username">Username</label>
+                    {{ form.username }}
+                </div>
+                <div>
+                    <label class="form-label" for="id_password">Password</label>
+                    {{ form.password }}
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm text-slate-600">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-brand-600 hover:text-brand-700 font-medium">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-full py-3 text-base font-semibold">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="mt-8 text-center text-xs text-slate-400">
+                Assistive Smart Glove Admin Portal &copy; 2024
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

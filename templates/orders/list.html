@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Premium Sub-header with Stats -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Operations Directory</p>
+        <h3 class="text-2xl font-extrabold text-slate-800 tracking-tight mt-0.5">Device Orders</h3>
+    </div>
+    <div class="flex items-center gap-3">
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+            <span class="text-xs font-bold text-slate-600">{{ total_count }} Active Orders</span>
+        </div>
+    </div>
+</div>
+
+<!-- SaaS Navigation & Search Header -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+    <!-- Status Filter Tabs -->
+    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit overflow-x-auto max-w-full">
+        <a href="{% url 'order_list' %}{% if search %}?search={{ search }}{% endif %}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap
+                  {% if not status_filter %}bg-white text-slate-800 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+            All Orders
+        </a>
+        {% for value, label in status_choices %}
+        <a href="{% url 'order_list' %}?status={{ value }}{% if search %}&search={{ search }}{% endif %}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap
+                  {% if status_filter == value %}bg-white text-slate-800 shadow-sm{% else %}text-slate-500 hover:text-slate-800{% endif %}">
+            {{ label }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Search Box -->
+    <form method="GET" class="flex items-center gap-3 w-full xl:w-auto">
+        {% if status_filter %}
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        {% endif %}
+        <div class="relative flex-1 xl:w-80">
+            <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+            <input type="text" name="search" value="{{ search }}" placeholder="Search by number, customer, email..." class="form-input pl-10 py-2 text-xs rounded-xl">
+        </div>
+        {% if search %}
+        <a href="{% url 'order_list' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="btn btn-secondary py-2 text-xs rounded-xl">Clear</a>
+        {% endif %}
+        <button type="submit" class="btn btn-primary py-2 text-xs rounded-xl">Search</button>
+    </form>
+</div>
+
+<!-- Orders Table -->
+<div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order Code</th>
+                    <th>Customer Name</th>
+                    <th>Configuration</th>
+                    <th>Production Status</th>
+                    <th>Billing Amount</th>
+                    <th>Urgency Level</th>
+                    <th>Order Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr class="hover:bg-slate-50/60 transition-colors duration-150">
+                    <td class="font-extrabold text-brand-600 text-sm">{{ order.order_number }}</td>
+                    <td>
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 flex items-center justify-center text-brand-700 text-[10px] font-extrabold">
+                                {{ order.user.first_name.0 }}{{ order.user.last_name.0 }}
+                            </div>
+                            <span class="text-sm font-bold text-slate-700">{{ order.user.get_full_name|default:order.user.username }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100 uppercase tracking-wide">
+                            {{ order.get_hand_display }}
+                        </span>
+                    </td>
+                    <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td class="font-extrabold text-slate-700 text-sm">₹{{ order.total_amount|floatformat:0 }}</td>
+                    <td>
+                        {% if order.priority >= 2 %}
+                        <span class="inline-flex items-center gap-1 text-red-600 bg-red-50 border border-red-200/50 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block animate-pulse-soft"></span>
+                            High
+                        </span>
+                        {% elif order.priority == 1 %}
+                        <span class="inline-flex items-center gap-1 text-amber-600 bg-amber-50 border border-amber-200/50 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+                            Medium
+                        </span>
+                        {% else %}
+                        <span class="text-slate-400 font-bold text-xs uppercase tracking-wide">Normal</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-slate-400 font-semibold text-xs">{{ order.created_at|date:"M d, Y" }}</td>
+                    <td class="text-right">
+                        <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary btn-sm inline-flex items-center gap-1 hover:scale-105 transition-transform duration-200">
+                            <span class="material-icons-outlined text-xs">visibility</span> Open Order
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-16 text-slate-400">
+                        <span class="material-icons-outlined text-5xl mb-3 text-slate-300">shopping_cart</span>
+                        <p class="font-bold text-slate-500">No orders found</p>
+                        <p class="text-xs text-slate-400 mt-1">Try resetting the status filter or search query.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Search -->
+<div class="card mb-6">
+    <div class="card-body">
+        <form method="GET" class="flex gap-4">
+            <div class="flex-1 relative">
+                <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+                <input type="text" name="search" value="{{ search }}" placeholder="Search gestures or actions..." class="form-input pl-10">
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+</div>
+
+<!-- Gestures Table -->
+<div class="card">
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Gesture</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                    <th>Category</th>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in gestures %}
+                <tr class="{% if not g.is_active %}opacity-60{% endif %}">
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                                <span class="material-icons-outlined text-indigo-500 text-lg">gesture</span>
+                            </div>
+                            <span class="font-medium text-slate-800">{{ g.gesture_name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-processing">{{ g.get_gesture_type_display }}</span></td>
+                    <td>
+                        <div class="flex items-center gap-1">
+                            <span class="material-icons-outlined text-sm text-slate-400">arrow_forward</span>
+                            <span class="font-medium text-slate-700">{{ g.mapped_action }}</span>
+                        </div>
+                    </td>
+                    <td class="text-xs text-slate-500">{{ g.action_category|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'user_detail' g.user.id %}" class="text-sm text-brand-600 hover:text-brand-700">
+                            {{ g.user.get_full_name }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if g.is_active %}
+                        <span class="badge badge-approved">Active</span>
+                        {% else %}
+                        <span class="badge badge-rejected">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle">
+                            <input type="hidden" name="gesture_id" value="{{ g.id }}">
+                            <button type="submit" class="btn btn-secondary btn-sm" title="Toggle active">
+                                <span class="material-icons-outlined text-sm">{% if g.is_active %}toggle_on{% else %}toggle_off{% endif %}</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-12 text-slate-400">
+                        <span class="material-icons-outlined text-4xl mb-2 block">gesture</span>
+                        No gestures found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

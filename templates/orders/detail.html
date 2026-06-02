@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Back nav -->
+<a href="{% url 'order_list' %}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600 mb-6 transition-colors">
+    <span class="material-icons-outlined text-lg">arrow_back</span> Back to Orders
+</a>
+
+<!-- Order Header -->
+<div class="card mb-6">
+    <div class="card-body">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <h2 class="text-xl font-bold text-slate-800">{{ order.order_number }}</h2>
+                    <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                </div>
+                <p class="text-sm text-slate-500 mt-1">
+                    Created {{ order.created_at|date:"M d, Y H:i" }} · Updated {{ order.updated_at|timesince }} ago
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-bold text-slate-800">₹{{ order.total_amount|floatformat:0 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Content (2/3) -->
+    <div class="lg:col-span-2 space-y-6">
+
+        <!-- User Info -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                    <span class="material-icons-outlined text-lg text-brand-500">person</span>
+                    User Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold">
+                        {{ profile_user.first_name.0 }}{{ profile_user.last_name.0 }}
+                    </div>
+                    <div>
+                        <a href="{% url 'user_detail' profile_user.id %}" class="font-semibold text-slate-800 hover:text-brand-600 transition-colors">
+                            {{ profile_user.get_full_name }}
+                        </a>
+                        <p class="text-sm text-slate-500">{{ profile_user.email }} · {{ profile_user.phone }}</p>
+                    </div>
+                </div>
+                {% if medical %}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase">Blood Group</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ medical.blood_group }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase">Disability</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ medical.disability_type|truncatechars:20 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase">Emergency</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ medical.emergency_contact_name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase">Hand</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ order.get_hand_display }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hand Scan Gallery -->
+        {% if scans %}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                    <span class="material-icons-outlined text-lg text-purple-500">pan_tool</span>
+                    Hand Scan Images ({{ scans.count }})
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid grid-cols-4 sm:grid-cols-8 gap-3">
+                    {% for scan in scans %}
+                    <div class="relative cursor-pointer group" onclick="openLightbox('{{ scan.image.url }}', {{ scan.angle_index }})">
+                        <div class="aspect-square rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden border-2 border-slate-200 group-hover:border-brand-400 transition-colors">
+                            {% if scan.image %}
+                            <img src="{{ scan.image.url }}" alt="Angle {{ scan.angle_index }}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            {% endif %}
+                            <div class="flex flex-col items-center justify-center text-slate-400" {% if scan.image %}style="display:none;"{% endif %}>
+                                <span class="material-icons-outlined">image</span>
+                                <span class="text-[9px] mt-0.5">{{ scan.angle_index }}/8</span>
+                            </div>
+                        </div>
+                        <div class="absolute -top-1 -right-1">
+                            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[8px]
+                                {% if scan.status == 'approved' %}bg-emerald-500 text-white{% elif scan.status == 'rejected' %}bg-red-500 text-white{% else %}bg-amber-400 text-white{% endif %}">
+                                {% if scan.status == 'approved' %}✓{% elif scan.status == 'rejected' %}✗{% else %}?{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Measurement Data -->
+        {% if order.measurement %}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                    <span class="material-icons-outlined text-lg text-cyan-500">straighten</span>
+                    Measurement Data
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="p-3 bg-slate-50 rounded-lg text-center">
+                        <p class="text-lg font-bold text-slate-800">{{ order.measurement.palm_width|floatformat:1 }}</p>
+                        <p class="text-[10px] text-slate-500 font-medium">Palm Width (mm)</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg text-center">
+                        <p class="text-lg font-bold text-slate-800">{{ order.measurement.palm_length|floatformat:1 }}</p>
+                        <p class="text-[10px] text-slate-500 font-medium">Palm Length (mm)</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg text-center">
+                        <p class="text-lg font-bold text-slate-800">{{ order.measurement.wrist_circumference|floatformat:1 }}</p>
+                        <p class="text-[10px] text-slate-500 font-medium">Wrist (mm)</p>
+                    </div>
+                    <div class="p-3 bg-slate-50 rounded-lg text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <p class="text-lg font-bold {% if order.measurement.confidence_score >= 0.9 %}text-emerald-600{% elif order.measurement.confidence_score >= 0.7 %}text-amber-600{% else %}text-red-600{% endif %}">
+                                {{ order.measurement.confidence_score|floatformat:0 }}%
+                            </p>
+                        </div>
+                        <p class="text-[10px] text-slate-500 font-medium">Confidence</p>
+                    </div>
+                </div>
+
+                <!-- Finger Lengths -->
+                {% if order.measurement.finger_lengths %}
+                <h4 class="text-xs font-semibold text-slate-600 uppercase mb-3">Finger Lengths (mm)</h4>
+                <div class="grid grid-cols-5 gap-2">
+                    {% for finger, length in order.measurement.finger_lengths.items %}
+                    <div class="p-2 bg-blue-50 rounded-lg text-center">
+                        <p class="text-sm font-bold text-slate-800">{{ length }}</p>
+                        <p class="text-[10px] text-slate-500 capitalize">{{ finger }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="flex items-center gap-4 mt-4 pt-4 border-t border-slate-100">
+                    <span class="badge badge-processing">{{ order.measurement.get_source_display }}</span>
+                    {% if order.measurement.is_calibrated %}
+                    <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                        <span class="material-icons-outlined text-sm">check_circle</span> Calibrated
+                    </span>
+                    {% else %}
+                    <span class="text-xs text-amber-600 font-medium flex items-center gap-1">
+                        <span class="material-icons-outlined text-sm">warning</span> Not Calibrated
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar (1/3) -->
+    <div class="space-y-6">
+
+        <!-- Status Update -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800">Update Status</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_status">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="form-label">Order Status</label>
+                            {{ status_form.status }}
+                        </div>
+                        <div>
+                            <label class="form-label">Admin Notes</label>
+                            {{ status_form.admin_notes }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-full">
+                            <span class="material-icons-outlined text-sm">update</span> Update Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Shipment -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                    <span class="material-icons-outlined text-lg text-emerald-500">local_shipping</span>
+                    Shipment
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_shipment">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="form-label">Tracking Number</label>
+                            {{ ship_form.tracking_number }}
+                        </div>
+                        <div>
+                            <label class="form-label">Carrier</label>
+                            {{ ship_form.carrier }}
+                        </div>
+                        <div>
+                            <label class="form-label">Status</label>
+                            {{ ship_form.status }}
+                        </div>
+                        <div>
+                            <label class="form-label">Estimated Delivery</label>
+                            {{ ship_form.estimated_delivery }}
+                        </div>
+                        <div>
+                            <label class="form-label">Notes</label>
+                            {{ ship_form.notes }}
+                        </div>
+                        <button type="submit" class="btn btn-success w-full">
+                            <span class="material-icons-outlined text-sm">save</span> Save Shipment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightbox" class="modal-overlay" onclick="closeLightbox(event)">
+    <div class="modal-content max-w-2xl p-2">
+        <div class="flex items-center justify-between p-4">
+            <h3 class="text-sm font-semibold text-slate-800" id="lightbox-title">Scan Image</h3>
+            <button onclick="closeLightbox()" class="text-slate-400 hover:text-slate-600">
+                <span class="material-icons-outlined">close</span>
+            </button>
+        </div>
+        <img id="lightbox-img" src="" alt="Hand scan" class="w-full rounded-lg bg-slate-100 min-h-[300px]">
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openLightbox(url, angle) {
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightbox-img').src = url;
+    document.getElementById('lightbox-title').textContent = 'Scan Angle ' + angle + '/8';
+    lb.classList.add('active');
+}
+function closeLightbox(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('lightbox').classList.remove('active');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+{% endblock %}

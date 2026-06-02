@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Assistive Smart Glove Admin Portal - Manage users, orders, hand scans, and device operations">
+    <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} — GloveAdmin</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+
+    <!-- Tailwind CSS (compiled) -->
+    <link rel="stylesheet" href="/static/css/output.css">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-surface min-h-screen">
+
+{% if user.is_authenticated %}
+<div class="flex min-h-screen">
+
+    <!-- ─── Sidebar ────────────────────────────────────────── -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-[270px] bg-gradient-to-b from-[#090d16] via-[#0d1424] to-[#060910] border-r border-slate-800/40 shadow-sidebar z-40 flex flex-col transition-transform duration-300 lg:translate-x-0 -translate-x-full">
+
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-6 py-6 border-b border-slate-800/40 bg-gradient-to-r from-brand-950/20 to-transparent">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 via-brand-500 to-sky-600 flex items-center justify-center shadow-glow-brand animate-pulse-soft">
+                <span class="material-icons-outlined text-white text-xl">back_hand</span>
+            </div>
+            <div>
+                <h1 class="text-white font-extrabold text-base tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">GloveAdmin</h1>
+                <p class="text-brand-400 text-[10px] font-bold tracking-widest uppercase mt-0.5">Assistive Smart Glove</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+            <p class="px-3 py-2 text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-brand-500"></span>Main</p>
+            {% for item in sidebar_items %}
+                {% if item.id == 'manufacturing' and forloop.counter == 5 %}
+                    <p class="px-3 py-2 mt-5 text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-sky-500"></span>Operations</p>
+                {% endif %}
+                {% if item.id == 'feedback' %}
+                    <p class="px-3 py-2 mt-5 text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-violet-500"></span>Support</p>
+                {% endif %}
+                {% if item.id == 'settings' %}
+                    <p class="px-3 py-2 mt-5 text-[10px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-amber-500"></span>System</p>
+                {% endif %}
+                <a href="{{ item.url }}"
+                   id="nav-{{ item.id }}"
+                   class="sidebar-link {% if active_page == item.id %}active{% endif %}">
+                    <span class="material-icons-outlined text-[20px] transition-transform duration-300 group-hover:scale-110">{{ item.icon }}</span>
+                    <span>{{ item.name }}</span>
+                    {% if item.id == 'sos' and sos_unresolved_count %}
+                        <span class="ml-auto bg-gradient-to-r from-red-500 to-rose-600 text-white text-[10px] font-black rounded-full px-2 py-0.5 flex items-center justify-center animate-pulse-soft shadow-glow-red">
+                            {{ sos_unresolved_count }}
+                        </span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <!-- User section -->
+        <div class="p-4 border-t border-slate-800/40 bg-gradient-to-t from-black/20 to-transparent">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.04]">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-400 to-sky-500 flex items-center justify-center text-white text-sm font-bold shadow-sm">
+                    {{ user.first_name.0 }}{{ user.last_name.0 }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-xs font-semibold truncate">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="text-slate-500 text-[10px] font-medium tracking-wide">Administrator</p>
+                </div>
+                <a href="{% url 'logout' %}" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-white/[0.04] transition-colors" title="Logout">
+                    <span class="material-icons-outlined text-[18px]">logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ─── Mobile sidebar overlay ──────────────────────────── -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+    <!-- ─── Main Content ───────────────────────────────────── -->
+    <main class="flex-1 lg:ml-[270px] min-h-screen">
+
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-20 bg-[#fafbff]/70 backdrop-blur-xl border-b border-slate-200/50">
+            <div class="flex items-center justify-between px-8 py-4.5">
+                <div class="flex items-center gap-4">
+                    <!-- Mobile menu button -->
+                    <button onclick="toggleSidebar()" class="lg:hidden text-slate-600 hover:text-slate-800">
+                        <span class="material-icons-outlined">menu</span>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 tracking-tight">{{ page_title|default:"Dashboard" }}</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    {% if sos_unresolved_count %}
+                    <a href="{% url 'sos_list' %}" class="relative w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-500 hover:bg-red-100 transition-colors shadow-sm">
+                        <span class="material-icons-outlined text-[20px] animate-pulse-soft">notifications</span>
+                        <span class="absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-rose-600 text-white text-[9px] font-black rounded-full w-5 h-5 flex items-center justify-center border-2 border-white shadow-sm">
+                            {{ sos_unresolved_count }}
+                        </span>
+                    </a>
+                    {% endif %}
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                            {{ user.first_name.0 }}{{ user.last_name.0 }}
+                        </div>
+                        <span class="hidden md:inline text-sm font-semibold text-slate-700">{{ user.username }}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="p-6 animate-fade-in">
+            <!-- Messages -->
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium animate-slide-up
+                    {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% endif %}
+                    {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% endif %}
+                    {% if message.tags == 'warning' %}bg-amber-50 text-amber-700 border border-amber-200{% endif %}
+                    {% if message.tags == 'info' %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+                    <span class="material-icons-outlined text-[18px]">
+                        {% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}
+                    </span>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% else %}
+    {% block auth_content %}{% endblock %}
+{% endif %}
+
+<!-- Toast Container -->
+<div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-2"></div>
+
+<script src="/static/js/app.js"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Filter Tabs -->
+<div class="flex items-center gap-1.5 mb-6">
+    {% for value, label in status_choices %}
+    <a href="{% url 'scan_list' %}?status={{ value }}"
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
+              {% if status_filter == value %}bg-brand-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        {{ label }}
+    </a>
+    {% endfor %}
+    <a href="{% url 'scan_list' %}?status="
+       class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
+              {% if not status_filter %}bg-brand-600 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        All
+    </a>
+</div>
+
+<p class="text-sm text-slate-500 mb-4">{{ total_count }} scans</p>
+
+<!-- Scans Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {% for scan in scans %}
+    <div class="card hover:shadow-card-hover transition-shadow">
+        <div class="aspect-video bg-slate-100 flex items-center justify-center overflow-hidden">
+            {% if scan.image %}
+            <img src="{{ scan.image.url }}" alt="Scan" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="flex flex-col items-center justify-center text-slate-400" {% if scan.image %}style="display:none;"{% endif %}>
+                <span class="material-icons-outlined text-4xl">pan_tool</span>
+                <span class="text-xs mt-1">Angle {{ scan.angle_index }}/8</span>
+            </div>
+        </div>
+        <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 text-[9px] font-semibold">
+                        {{ scan.user.first_name.0 }}{{ scan.user.last_name.0 }}
+                    </div>
+                    <span class="text-sm font-medium text-slate-800">{{ scan.user.get_full_name }}</span>
+                </div>
+                <span class="badge badge-{{ scan.status }}">{{ scan.get_status_display }}</span>
+            </div>
+            <p class="text-xs text-slate-500">Angle {{ scan.angle_index }}/8 · {{ scan.created_at|date:"M d, Y" }}</p>
+            <div class="mt-3 flex gap-2">
+                <a href="{% url 'scan_review' scan.id %}" class="btn btn-primary btn-sm flex-1">
+                    <span class="material-icons-outlined text-sm">rate_review</span> Review
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-16 text-slate-400">
+        <span class="material-icons-outlined text-5xl mb-3 block">pan_tool</span>
+        <p class="text-lg font-medium">No scans found</p>
+        <p class="text-sm mt-1">No hand scans matching this filter</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

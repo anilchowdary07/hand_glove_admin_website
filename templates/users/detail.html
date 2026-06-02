@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Back nav -->
+<a href="{% url 'user_list' %}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600 mb-6 transition-colors">
+    <span class="material-icons-outlined text-lg">arrow_back</span> Back to Users
+</a>
+
+<!-- Profile Header -->
+<div class="card mb-6">
+    <div class="card-body">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white text-xl font-bold">
+                {{ profile_user.first_name.0 }}{{ profile_user.last_name.0 }}
+            </div>
+            <div class="flex-1">
+                <h2 class="text-xl font-bold text-slate-800">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+                <p class="text-sm text-slate-500">@{{ profile_user.username }} · Joined {{ profile_user.created_at|date:"M d, Y" }}</p>
+                <div class="flex flex-wrap items-center gap-3 mt-3">
+                    {% if profile_user.is_active %}
+                        <span class="badge badge-approved">Active</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Inactive</span>
+                    {% endif %}
+                    <span class="badge badge-processing">{{ profile_user.get_hand_preference_display }} Hand</span>
+                    <span class="text-xs text-slate-500">{{ profile_user.email }}</span>
+                    {% if profile_user.phone %}
+                    <span class="text-xs text-slate-500">{{ profile_user.phone }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <div class="text-center px-4 py-2 bg-slate-50 rounded-lg">
+                    <div class="text-lg font-bold text-slate-800">{{ orders.count }}</div>
+                    <div class="text-xs text-slate-500">Orders</div>
+                </div>
+                <div class="text-center px-4 py-2 bg-slate-50 rounded-lg">
+                    <div class="text-lg font-bold text-slate-800">{{ scans.count }}</div>
+                    <div class="text-xs text-slate-500">Scans</div>
+                </div>
+                <div class="text-center px-4 py-2 bg-slate-50 rounded-lg">
+                    <div class="text-lg font-bold text-slate-800">{{ gestures.count }}</div>
+                    <div class="text-xs text-slate-500">Gestures</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Medical Profile -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                <span class="material-icons-outlined text-lg text-emerald-500">medical_information</span>
+                Medical Profile
+            </h3>
+        </div>
+        <div class="card-body">
+            {% if medical %}
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Blood Group</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ medical.blood_group|default:"-" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Disability Type</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ medical.disability_type|default:"-" }}</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Medical Conditions</p>
+                    <div class="flex flex-wrap gap-1.5 mt-1">
+                        {% for condition in medical.conditions %}
+                        <span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-md font-medium">{{ condition }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Allergies</p>
+                    <p class="text-sm text-slate-700 mt-0.5">{{ medical.allergies|default:"None reported" }}</p>
+                </div>
+                <div class="pt-3 border-t border-slate-100">
+                    <p class="text-xs text-slate-500 font-medium mb-2">Emergency Contact</p>
+                    <p class="text-sm font-medium text-slate-800">{{ medical.emergency_contact_name }}</p>
+                    <p class="text-xs text-slate-500">{{ medical.emergency_contact_phone }} · {{ medical.emergency_contact_relation }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-400 text-center py-4">No medical profile</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Address -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                <span class="material-icons-outlined text-lg text-brand-500">location_on</span>
+                Contact & Address
+            </h3>
+        </div>
+        <div class="card-body space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Email</p>
+                    <p class="text-sm text-slate-800 mt-0.5">{{ profile_user.email }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Phone</p>
+                    <p class="text-sm text-slate-800 mt-0.5">{{ profile_user.phone|default:"-" }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">Date of Birth</p>
+                    <p class="text-sm text-slate-800 mt-0.5">{{ profile_user.date_of_birth|date:"M d, Y"|default:"-" }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium">City</p>
+                    <p class="text-sm text-slate-800 mt-0.5">{{ profile_user.city|default:"-" }}</p>
+                </div>
+            </div>
+            {% if profile_user.address %}
+            <div>
+                <p class="text-xs text-slate-500 font-medium">Full Address</p>
+                <p class="text-sm text-slate-700 mt-0.5">{{ profile_user.address }}, {{ profile_user.city }}, {{ profile_user.state }} {{ profile_user.pincode }}, {{ profile_user.country }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Hand Scans Gallery -->
+{% if scans %}
+<div class="card mt-6">
+    <div class="card-header">
+        <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="material-icons-outlined text-lg text-purple-500">pan_tool</span>
+            Hand Scans ({{ scans.count }} images)
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            {% for scan in scans %}
+            <div class="relative group">
+                <div class="aspect-square rounded-lg bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
+                    {% if scan.image %}
+                    <img src="{{ scan.image.url }}" alt="Scan {{ scan.angle_index }}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    <div class="flex flex-col items-center justify-center text-slate-400" {% if scan.image %}style="display:none;"{% endif %}>
+                        <span class="material-icons-outlined text-2xl">image</span>
+                        <span class="text-[10px] mt-1">Angle {{ scan.angle_index }}</span>
+                    </div>
+                </div>
+                <div class="absolute top-1 right-1">
+                    <span class="badge badge-{{ scan.status }} text-[9px]">{{ scan.get_status_display }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Measurements -->
+{% if measurements %}
+<div class="card mt-6">
+    <div class="card-header">
+        <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="material-icons-outlined text-lg text-cyan-500">straighten</span>
+            Measurements
+        </h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Palm W×L</th>
+                    <th>Wrist</th>
+                    <th>Confidence</th>
+                    <th>Calibrated</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in measurements %}
+                <tr>
+                    <td><span class="badge badge-processing">{{ m.get_source_display }}</span></td>
+                    <td>{{ m.palm_width|floatformat:1 }} × {{ m.palm_length|floatformat:1 }} mm</td>
+                    <td>{{ m.wrist_circumference|floatformat:1 }} mm</td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 h-1.5 rounded-full bg-slate-200">
+                                <div class="h-full rounded-full {% if m.confidence_score >= 0.9 %}bg-emerald-500{% elif m.confidence_score >= 0.7 %}bg-amber-500{% else %}bg-red-500{% endif %}"
+                                     style="width: {{ m.confidence_score|floatformat:0 }}%"></div>
+                            </div>
+                            <span class="text-xs font-medium">{{ m.confidence_score|floatformat:0 }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if m.is_calibrated %}
+                            <span class="text-emerald-500"><span class="material-icons-outlined text-sm">check_circle</span></span>
+                        {% else %}
+                            <span class="text-slate-300"><span class="material-icons-outlined text-sm">radio_button_unchecked</span></span>
+                        {% endif %}
+                    </td>
+                    <td class="text-xs text-slate-500">{{ m.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Orders History -->
+<div class="card mt-6">
+    <div class="card-header flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="material-icons-outlined text-lg text-amber-500">shopping_cart</span>
+            Order History
+        </h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Hand</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="font-medium text-brand-600">{{ order.order_number }}</td>
+                    <td>{{ order.get_hand_display }}</td>
+                    <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td class="font-medium">₹{{ order.total_amount|floatformat:0 }}</td>
+                    <td class="text-xs text-slate-500">{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="{% url 'order_detail' order.id %}" class="btn btn-secondary btn-sm">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-8 text-slate-400">No orders yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Gesture Mappings -->
+{% if gestures %}
+<div class="card mt-6">
+    <div class="card-header">
+        <h3 class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+            <span class="material-icons-outlined text-lg text-indigo-500">gesture</span>
+            Gesture Mappings
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {% for g in gestures %}
+            <div class="flex items-center gap-3 p-3 rounded-lg border border-slate-100 hover:border-brand-200 transition-colors {% if not g.is_active %}opacity-50{% endif %}">
+                <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                    <span class="material-icons-outlined text-indigo-500 text-lg">gesture</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-slate-800 truncate">{{ g.gesture_name }}</p>
+                    <p class="text-xs text-slate-500">→ {{ g.mapped_action }}</p>
+                </div>
+                {% if g.is_active %}
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                {% else %}
+                    <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
