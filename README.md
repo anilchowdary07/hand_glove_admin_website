@@ -101,3 +101,4 @@ Login using the administrative credentials:
 ├── requirements.txt        # Python package manifests
 └── package.json            # Tailwind tooling config
 ```
+# hand_glove_admin_website
